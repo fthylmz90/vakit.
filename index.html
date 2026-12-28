@@ -6177,7 +6177,19 @@ body:has(.settings-shell) #layoutEditButton{display:none!important;}
 .diy-source{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;padding:14px;min-width:0}.diy-source>.row{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch}.diy-source>.row>.btn{flex:1 1 160px;min-height:44px;height:auto;justify-content:center;text-align:center;padding:10px 14px;font-size:14px;line-height:1.35;white-space:normal;overflow-wrap:anywhere}.diy-source>.row>.btn:last-child{order:-1;background:var(--brand,#20654e);color:white}.btn:not(.icon):not(.action-icon){min-height:44px;max-width:100%;height:auto;line-height:1.35;white-space:normal;overflow-wrap:anywhere;padding-block:9px}.btn.icon,.btn.action-icon{min-width:44px;min-height:44px}.prayers,.layout-content .prayers{grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}.prayer{min-width:0}.prayer .sun svg{display:block;margin:auto}.vs-legend,.vx-time-grid{grid-template-columns:repeat(auto-fit,minmax(90px,1fr))}
 @media(max-width:900px){.prayers,.layout-content .prayers{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:600px){.prayers,.layout-content .prayers{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.diy-source>.row>.btn{flex:1 1 100%;width:100%;min-height:46px}.btn:not(.icon):not(.action-icon){font-size:14px;min-height:44px;padding-inline:12px}.row:has(>.btn){flex-wrap:wrap;gap:8px}.row>.btn{min-width:0}.prayer{padding-inline:5px}.prayer strong{font-size:clamp(16px,5vw,22px)}.prayer .pname{font-size:13px}}
-</style></head>
+</style><style id="vakit-balanced-legend">
+.vs-live-art[data-vs-live="prayercircle"] .vs-legend {
+ grid-template-columns:repeat(6,minmax(0,1fr))!important;
+ gap:5px;
+}
+.vs-live-art[data-vs-live="prayercircle"] .vs-legend>button {grid-column:span 3;min-width:0;}
+.vs-live-art[data-vs-live="prayercircle"] .vs-legend>button:nth-child(-n+3) {grid-column:span 2;}
+@media(max-width:380px){
+ .vs-live-art[data-vs-live="prayercircle"] .vs-legend>button:nth-child(-n+3){grid-template-columns:6px minmax(0,1fr);row-gap:2px;}
+ .vs-live-art[data-vs-live="prayercircle"] .vs-legend>button:nth-child(-n+3) strong{grid-column:2;grid-row:2;text-align:left;}
+}
+</style>
+</head>
     <body>
         <a class="skip-link" href="#view" onclick="event.preventDefault();document.getElementById('view').focus();document.getElementById('view').scrollIntoView()">İçeriğe geç</a>
         <noscript><p class="notice">Vakit uygulamasını kullanmak için tarayıcınızda JavaScript etkin olmalıdır.</p></noscript>
