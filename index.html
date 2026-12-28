@@ -11,8 +11,6 @@
         <link rel="manifest" href="./manifest.webmanifest">
         <link rel="apple-touch-icon" href="./icons/icon-192.png">
         <link rel="icon" href="./icons/icon-192.png" type="image/png">
-        <link rel="stylesheet" href="./cloud.css">
-        <script src="./cloud-sync.js" defer></script>
         <style>
             * {
                 box-sizing: border-box;
@@ -6223,21 +6221,7 @@ body:has(.settings-shell) #layoutEditButton{display:none!important;}
 <dialog class="modal" id="vakitProfileDialog" aria-labelledby="vakitProfileTitle" aria-describedby="vakitProfileIntro">
   <h2 id="vakitProfileTitle" tabindex="-1" autofocus>Kullanıcı seçimi</h2>
   <p id="vakitProfileIntro" class="muted">Vakit’i kullanmak için kullanıcı adınızı seçin.</p>
-  <section id="vakitCloudPanel" class="vakit-cloud-panel" aria-labelledby="vakitCloudTitle">
-    <div class="row between"><h3 id="vakitCloudTitle">Google bulut eşitleme</h3><span class="vakit-cloud-chip"><i id="vakitCloudPanelLight" class="vakit-cloud-light" data-state="idle"></i><span id="vakitCloudStatus" role="status" aria-live="polite">Bağlantı kontrol ediliyor…</span></span></div>
-    <p id="vakitCloudAccount" class="tiny muted">Google hesabınızla tüm cihazlarda aynı kişisel kayıtları kullanın.</p>
-    <div id="vakitCloudDetails" class="tiny muted"></div>
-    <div class="row vakit-cloud-actions">
-      <button type="button" class="btn vakit-google-btn" id="vakitGoogleLogin" disabled><svg width="19" height="19" viewBox="0 0 48 48" aria-hidden="true"><path fill="#4285F4" d="M43 24.5c0-1.4-.1-2.8-.4-4.1H24v7.7h10.7c-.5 2.5-1.9 4.6-4 6v5h6.5C41 35.6 43 30.5 43 24.5z"/><path fill="#34A853" d="M24 44c5.4 0 10-1.8 13.3-4.9l-6.5-5c-1.8 1.2-4.1 1.9-6.8 1.9-5.2 0-9.6-3.5-11.2-8.2H6.1v5.2C9.4 39.5 16.2 44 24 44z"/><path fill="#FBBC05" d="M12.8 27.8a12 12 0 0 1 0-7.6V15H6.1a20 20 0 0 0 0 18z"/><path fill="#EA4335" d="M24 12c2.9 0 5.5 1 7.6 3l5.7-5.7A19.2 19.2 0 0 0 24 4C16.2 4 9.4 8.5 6.1 15l6.7 5.2C14.4 15.5 18.8 12 24 12z"/></svg>Google ile giriş yap</button>
-      <button type="button" class="btn primary" id="vakitCloudSync" hidden>↻ Şimdi eşitle</button>
-      <button type="button" class="btn" id="vakitCloudApply" hidden>Uzak kayıtları uygula</button>
-      <button type="button" class="btn" id="vakitCloudLogout" hidden>Oturumu kapat</button>
-      <button type="button" class="btn small" id="vakitCloudConflict" hidden>Çakışma yedeğini indir</button>
-      <button type="button" class="btn small" id="vakitInstallApp">Uygulamayı yükle</button>
-    </div>
-    <label class="row tiny" id="vakitCloudMigrateRow"><input type="checkbox" id="vakitCloudMigrate" checked> İlk bağlantıda seçili yerel profilimi kopyala (bulut boşsa).</label>
-    <p id="vakitCloudHelp" class="tiny muted">Kişisel veriler yalnızca hesabınıza ait Firebase alanında saklanır. Yerel kullanıcılar ve misafir modu ayrı kalır.</p>
-  </section>
+  <p class="tiny muted">Kayitlar bu cihazda saklanir. Ayarlardan yedek alabilirsiniz.</p>
   <div id="vakitProfileList" aria-label="Kayıtlı kullanıcılar"></div>
   <form id="vakitProfileForm">
     <label class="label"><span id="vakitProfileInputLabel">Kullanıcı adı</span><input id="vakitProfileInput" type="text" maxlength="40" autocomplete="off" enterkeyhint="done" required placeholder="Kullanıcı adınızı yazın…"></label>
@@ -6247,7 +6231,7 @@ body:has(.settings-shell) #layoutEditButton{display:none!important;}
   <p id="vakitProfileError" role="alert" hidden></p>
   <button type="button" class="btn" id="vakitGuestButton">♙ Misafir olarak devam et</button>
   <button type="button" class="btn" id="vakitProfileCancel" hidden>Vazgeç</button>
-  <p class="tiny muted" style="margin-top:12px">Yerel kullanıcılar bu tarayıcıda ayrı kaydedilir; Google profili hesabınıza bağlıdır. Misafir kayıtları oturum sonunda silinir. Paylaşılan cihazda Google oturumunuzu kapatın.</p>
+  <p class="tiny muted" style="margin-top:12px">Yerel kullanıcılar bu tarayıcıda ayrı kaydedilir. Misafir kayıtları oturum sonunda silinir.</p>
 </dialog>
         <script type="text/plain" id="vakitAppCode">
 'use strict';
@@ -7204,16 +7188,15 @@ function diyParse(html,p){
     return out;
 }
 async function diyFetch(p,relay=false){
-    const c=new AbortController(),t=setTimeout(()=>c.abort(),relay?17000:8000);
+    const c=new AbortController(),t=setTimeout(()=>c.abort(),15000);
     try{
-        const u=relay?new URL('./diyanet?city='+encodeURIComponent(p.id),location.href).href:diyUrl(p);
-        const r=await fetch(u,{signal:c.signal,cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',redirect:'follow'});
+        const r=await fetch('./diyanet-data/'+encodeURIComponent(p.id)+'.json',{signal:c.signal,cache:'no-store'});
         if(!r.ok)throw Error('HTTP '+r.status);
-        if(relay){
-            if(new URL(r.url).origin!==location.origin||r.headers.get('X-Diyanet-City')!==p.id)throw Error('Yerel aktarıcı doğrulanamadı.');
-        }else if(diyUrlId(r.url)!==p.id)throw Error('Resmî adres eşleşmedi.');
-        const html=await r.text();if(html.length>4000000)throw Error('Yanıt çok büyük.');
-        return diyParse(html,p);
+        const data=await r.json();
+        if(data.id!==p.id||!Number.isFinite(data.checked)||data.checked>Date.now()+86400000)throw Error('Cetvel kimligi gecersiz');
+        const rows=diyParse(data.html,p);
+        Object.defineProperty(rows,'checked',{value:data.checked,enumerable:false});
+        return rows;
     }finally{clearTimeout(t);}
 }
 let prayerGeneration=0,prayerRequests=new Map();
@@ -7236,13 +7219,13 @@ async function syncMonth(d,quiet=false){
         try{
             let rows,lastError;
             const local=location.protocol==='http:'&&['localhost','127.0.0.1'].includes(location.hostname);
-            const routes=local?[true,false]:/^https?:$/.test(location.protocol)?[false,true]:[false];
+            const routes=[false];
             for(const relay of routes){try{rows=await diyFetch(p,relay);break;}catch(e){lastError=e;}}
             if(!rows)throw lastError||Error('Bağlantı yok.');
             if(!current())return;
             // Do not accept a stale cached website response that lacks today's row.
             const todayKey=today();if(!validPrayerRow(rows[todayKey]))throw Error('Resmî cetvelde bugünün tarihi bulunamadı.');
-            const rec=diyRecord(p),checked=Date.now();
+            const rec=diyRecord(p),checked=rows.checked;
             for(const [day,times] of Object.entries(rows))rec.days[day]={times,checked,mode:'web'};
             cache(diyCacheKey(p),rec);diyStatus.set(key,'ok');
             if(request.manual)toast(validPrayerRow(rows[d])?'Diyanet vakitleri güncellendi.':'Diyanet güncellendi; seçilen tarih yayımlanan cetvelde yok.');
@@ -7260,7 +7243,7 @@ async function syncMonth(d,quiet=false){
 function diyStatusHTML(d=today()){
     const p=diyPlace(),r=getTimes(d),status=diyStatus.get(baseKey());
     const text=!p?'Diyanet il/ilçesi seçilmedi. Vakit gösterilmez.':!r.official?'Bu tarih için doğrulanmış Diyanet verisi yok. Sayaç ve vakte bağlı uyarılar kapalı.':r.source;
-    const msg=status==='loading'?'Resmî site kontrol ediliyor…':status==='offline'?'Canlı bağlantı kurulamadı. Diyanet’i açabilir veya yerel aktarıcıyla tekrar deneyebilirsiniz.':status==='ok'?'Resmî site kontrol edildi.': 'Yalnızca Diyanet verisi kullanılır.';
+    const msg=status==='loading'?'Resmî site kontrol ediliyor…':status==='offline'?'Güncel cetvel bulunamadı. Diyanet sitesini kontrol edin.':status==='ok'?'GitHub üzerindeki resmî cetvel kontrol edildi.': 'Yalnızca Diyanet verisi kullanılır.';
     return `<div class="diy-source" data-diy-date="${esc(d)}" role="status"><div><strong>${esc(text)}</strong><p class="tiny muted">${esc(msg)}</p></div><div class="row"><a class="btn small" href="${diyUrl(p)}" target="_blank" rel="noopener noreferrer">Diyanet resmî cetveli ↗</a>${btn('İl/ilçe seç','diyConfigModal()','small')}</div></div>`;
 }
 function diyRefreshStatus(){
@@ -20139,5 +20122,5 @@ const vakitStorage=VakitProfiles.storage;
 VakitProfiles.boot();
 
 </script>
-    </body>
+    <script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(console.warn);</script></body>
 </html>
