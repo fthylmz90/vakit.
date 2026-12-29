@@ -3,7 +3,7 @@ name: Vakit Diyanet and Pages
 on:
   workflow_dispatch:
   schedule:
-    - cron: '0 0 * * *'
+    - cron: '0 0 * * *'   # her gün 03:00 (Türkiye saati)
   push:
     branches: [main]
 
@@ -19,24 +19,34 @@ concurrency:
 jobs:
   publish:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     environment:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/configure-pages@v5
+      - uses: actions/configure-pages@v6
 
-      - name: Fetch official timetable
+      - name: Prepare site files
         run: |
           mkdir -p public
           cp index.html sw.js manifest.webmanifest public/
           cp -r icons public/
-          python3 scripts/update.py . 9560:Izmir
 
-      - uses: actions/upload-pages-artifact@v3
+      - name: Fetch official timetable
+        run: |
+          for i in 1 2 3 4 5; do
+            echo "Deneme $i/5"
+            python3 scripts/update.py . 9560:Izmir && exit 0
+            [ "$i" -lt 5 ] && sleep 60
+          done
+          echo "::error::Diyanet verisi 5 denemede de alinamadi. Yukaridaki ERROR satirina bakin."
+          exit 1
+
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: public
 
-      - uses: actions/deploy-pages@v4
+      - uses: actions/deploy-pages@v5
         id: deploy
